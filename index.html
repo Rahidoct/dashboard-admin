@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Puskesmas</title>
+    <!-- Tambahkan Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* CSS Reset and Font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --bg-main: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-primary: #121212;
+            --text-secondary: #6b7280;
+            --btn-primary-bg: #1f2937;
+            --btn-primary-text: #ffffff;
+            --border-color: #e5e7eb;
+            --accent-color: #ff8c5a;
+            --accent-color-light: #fff0e9;
+            --error-color: #e53e3e;
+            --success-color: #38a169;
+            --error-bg: #fed7d7;
+            --success-bg: #c6f6d5;
+            
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Main Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background-color: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+            padding: 0 8px;
+        }
+
+        .logo-icon {
+            font-size: 28px;
+            color: var(--accent-color);
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+        }
+
+        .nav-section-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            padding: 0 12px;
+            margin-bottom: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-bottom: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background-color: var(--accent-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            margin-right: 12px;
+            font-size: 18px; /* Adjusted size for better alignment */
+            width: 20px; /* Ensures icons have same width */
+            text-align: center;
+        }
+        
+        .sidebar-footer {
+            margin-top: auto;
+        }
+
+        /* Main Wrapper */
+        .main-wrapper {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- UPDATED HEADER STYLES --- */
+        .header {
+            background-color: var(--card-bg);
+            padding: 16px 32px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+        
+        .search-bar {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .search-bar input {
+            padding: 10px 80px 10px 40px; /* Space for icon and shortcut */
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg);
+            min-width: 350px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .search-bar input:focus {
+             outline: none;
+             border-color: var(--accent-color);
+             box-shadow: 0 0 0 2px var(--accent-color-light);
+        }
+
+        .search-bar .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+        
+        .search-shortcut {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease;
+        }
+
+        .header-icon-btn:hover {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .user-profile:hover {
+            background-color: var(--bg-main);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .user-info .user-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .user-info .user-role {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .dropdown-icon {
+            color: var(--text-secondary);
+            margin-left: 8px;
+        }
+        /* Main Content */
+        .main-content {
+            padding: 32px;
+            flex: 1;
+        }
+        
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .stat-card-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .stat-card-icon {
+            font-size: 24px;
+        }
+
+        .stat-card-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        /* Content Card / Table Container */
+        .content-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .table-actions {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding: 12px 16px;
+            background-color: var(--bg-main);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        th:first-child { border-radius: 8px 0 0 8px; }
+        th:last-child { border-radius: 0 8px 8px 0; }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        td strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Badges */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge.status-pending, .badge.status-non-active {
+            background-color: var(--error-bg);
+            color: var(--error-color);
+        }
+
+        .badge.status-completed, .badge.status-active {
+            background-color: var(--success-bg);
+            color: var(--success-color);
+        }
+        .badge.status-info {
+             background-color: #ebf4ff;
+             color: #3b82f6;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--btn-primary-bg);
+            color: var(--btn-primary-text);
+        }
+        
+        .btn-primary:hover {
+            background-color: #374151;
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e5e7eb;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .btn-danger {
+            background-color: var(--error-bg);
+            color: var(--error-color);
+        }
+        .btn-danger:hover { background-color: #fed7d7; }
+        .btn-warning {
+            background-color: #fffaf0;
+            color: #dd6b20;
+        }
+        .btn-warning:hover { background-color: #feebc8; }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 24px;
+            color: var(--text-secondary);
+        }
+        
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px var(--accent-color-light);
+        }
+        
+        textarea.form-control {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 24px 32px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+            border-top: 1px solid var(--border-color);
+        }
+
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-hospital-user"></i></div>
+                <div class="logo-text">Puskesmas Bunder</div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Menu</div>
+                 <a class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-chart-pie nav-icon"></i>
+                    Dashboard
+                </a>
+                <a class="nav-item" data-page="Absensi">
+                    <i class="fas fa-clipboard-user nav-icon"></i>
+                    Absensi
+                </a>
+                <a class="nav-item" data-page="E-Arsip">
+                    <i class="fas fa-folder-open nav-icon"></i>
+                    E-Arsip
+                </a>
+                <a class="nav-item" data-page="pegawai">
+                    <i class="fas fa-users nav-icon"></i>
+                    Pegawai
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Menu Konten Website</div>
+                 <a class="nav-item" data-page="kegiatan">
+                    <i class="fas fa-calendar-alt nav-icon"></i>
+                    Kegiatan
+                </a>
+                <a class="nav-item" data-page="berita">
+                    <i class="fas fa-newspaper nav-icon"></i>
+                    Berita
+                </a>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="nav-section">
+                    <div class="nav-section-title">General</div>
+                    <a class="nav-item" data-page="users">
+                        <i class="fas fa-user-cog nav-icon"></i>
+                        Users
+                    </a>
+                     <a class="nav-item" data-page="hak-akses">
+                        <i class="fas fa-key nav-icon"></i>
+                        Hak Akses
+                    </a>
+                    <a class="nav-item" data-page="pengaturan">
+                        <i class="fas fa-cog nav-icon"></i>
+                        Pengaturan
+                    </a>
+                    <a class="nav-item" data-page="panduan">
+                        <i class="fas fa-book-open nav-icon"></i>
+                        Panduan
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Wrapper (Header + Content + Footer) -->
+        <div class="main-wrapper">
+            <!-- Header -->
+            <header class="header">
+                 <div class="search-bar">
+                    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" placeholder="Search product">
+                 </div>
+                 <div class="header-actions">
+                    <button class="header-icon-btn">
+                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+                    </button>
+                    <button class="header-icon-btn">
+                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    </button>
+                    <div class="user-profile">
+                        <img class="user-avatar" src="https://i.pravatar.cc/40?u=oripio" alt="User Avatar">
+                        <div class="user-info">
+                             <div class="user-name">Oripio Studio</div>
+                             <div class="user-role">Admin</div>
+                        </div>
+                        <svg class="dropdown-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </div>
+                 </div>
+            </header>
+            
+            <!-- Main Content -->
+            <main class="main-content" id="page-content">
+                <!-- Konten dinamis akan dimuat di sini oleh JavaScript -->
+            </main>
+            
+            <!-- Footer -->
+            <footer class="footer">
+                &copy; 2025 Puskesmas Bunder. All Rights Reserved.
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage (simulasi database sesuai skema SQL)
+        const db = {
+            users: [],
+            hak_akses: [],
+            user_akses: [],
+            sub_akses: [],
+            user_sub_akses: [],
+            pegawai_puskesmas: [],
+            kegiatan: [],
+            gambar_kegiatan: [],
+            berita: []
+        };
+
+        // Generate ID
+        function generateId(collection) {
+            return collection.length > 0 ? Math.max(...collection.map(item => item.id)) + 1 : 1;
+        }
+
+        // Sample Data based on SQL Dump
+        function initSampleData() {
+            db.users = [
+                { id: 1, username: 'rahidoct', password: 'Rahid8896', email: 'rahidoct@gmail.com' },
+                { id: 2, username: 'adiba', password: '$2y$10$Ymh3LMNvd1ufe8R78oNA0OhDeglMV/GENzPqCHYcVcL.vtYKRhE/G', email: 'adibaartanti@gmail.com' }
+            ];
+
+            db.hak_akses = [
+                { id: 1, area_akses: 'Admin' },
+                { id: 2, area_akses: 'Manajemen' },
+                { id: 3, area_akses: 'Programmer' },
+                { id: 4, area_akses: 'Pegawai' }
+            ];
+            
+            db.user_akses = [
+                { user_id: 1, akses_id: 1 },
+                { user_id: 2, akses_id: 1 }
+            ];
+            
+            db.sub_akses = [
+                { id: 1, akses_id: 1, sub_area_akses: 'Kepegawaian' }, { id: 2, akses_id: 1, sub_area_akses: 'Bendahara Penerimaan' }, { id: 3, akses_id: 1, sub_area_akses: 'Bendahara Pengeluaran' }, { id: 4, akses_id: 1, sub_area_akses: 'Bendahara BOK' }, { id: 5, akses_id: 1, sub_area_akses: 'Aset' }, { id: 6, akses_id: 1, sub_area_akses: 'TB' }, { id: 7, akses_id: 1, sub_area_akses: 'Kusta' }, { id: 8, akses_id: 1, sub_area_akses: 'Hepatitis' }, { id: 9, akses_id: 1, sub_area_akses: 'HIV' }, { id: 10, akses_id: 1, sub_area_akses: 'Dokter' }, { id: 11, akses_id: 1, sub_area_akses: 'Perawat' }, { id: 12, akses_id: 1, sub_area_akses: 'Bidan' }, { id: 13, akses_id: 2, sub_area_akses: 'Kepegawaian' }, { id: 14, akses_id: 2, sub_area_akses: 'Bendahara Penerimaan' }, { id: 15, akses_id: 2, sub_area_akses: 'Bendahara Pengeluaran' }, { id: 16, akses_id: 2, sub_area_akses: 'Bendahara BOK' }, { id: 17, akses_id: 2, sub_area_akses: 'Aset' }, { id: 18, akses_id: 3, sub_area_akses: 'TB' }, { id: 19, akses_id: 3, sub_area_akses: 'Kusta' }, { id: 20, akses_id: 3, sub_area_akses: 'Hepatitis' }, { id: 21, akses_id: 3, sub_area_akses: 'HIV' }, { id: 22, akses_id: 4, sub_area_akses: 'Dokter' }, { id: 23, akses_id: 4, sub_area_akses: 'Perawat' }, { id: 24, akses_id: 4, sub_area_akses: 'Bidan' }
+            ];
+            
+            db.user_sub_akses = [];
+
+            db.pegawai_puskesmas = [
+                { id: 1, nama: 'Solekhin, S.Kep.,Ners', tempat_tanggal_lahir: 'Cirebon, 10 Januari 1972', jenis_kelamin: 'Laki-Laki', nip_nipppk: '197201101994031006', golongan: 'Pembina Tk.I/ IV/b', tmt_golongan: '2022-10-01', jabatan: 'Kepala Puskesmas', tmt_asn: '2022-10-01', pendidikan_terakhir: 'Profesi Ners', tahun: '2014', diklat_penjenjangan: null, status_kepegawaian: 'PNS', jenis_kepegawaian: 'PNSD', tmt_menjadi_pegawai_puskesmas: '2023-12-15', masa_kerja_keseluruhan: 19, npwp: '67.718.599.3-426.000', karpeg: 'G.243516', alamat_email: 'alexsolekhin@gmail.com', no_hp: '085314210000', foto_pegawai: 'assets/img/pegawai/doctors-1.jpg', user_id: null },
+                { id: 2, nama: 'dr. Wikan Pambudi', tempat_tanggal_lahir: 'Surabaya, 5 Juli 1985', jenis_kelamin: 'Laki-Laki', nip_nipppk: '9876543210', golongan: 'III/c', tmt_golongan: '2018-06-15', jabatan: 'Dokter Gigi', tmt_asn: '2010-04-20', pendidikan_terakhir: 'S1 Kedokteran Gigi', tahun: '2009', diklat_penjenjangan: null, status_kepegawaian: 'PNS', jenis_kepegawaian: 'PNSD', tmt_menjadi_pegawai_puskesmas: '2011-03-01', masa_kerja_keseluruhan: 14, npwp: '987654321012345', karpeg: 'KARPEG002', alamat_email: 'siti.nurhaliza@puskesmas.go.id', no_hp: '082345678901', foto_pegawai: 'assets/img/pegawai/doctors-4.jpg', user_id: 1 },
+                { id: 3, nama: 'Adiba Artanti', tempat_tanggal_lahir: 'Cirebon, 28 Mei 2024', jenis_kelamin: 'Perempuan', nip_nipppk: '1122334455', golongan: 'III/a', tmt_golongan: '2020-11-01', jabatan: 'Perawat', tmt_asn: '2016-05-15', pendidikan_terakhir: 'S1 Keperawatan', tahun: '2015', diklat_penjenjangan: null, status_kepegawaian: 'PPPK', jenis_kepegawaian: 'PPPKD', tmt_menjadi_pegawai_puskesmas: '2017-08-10', masa_kerja_keseluruhan: 7, npwp: '556677889900112', karpeg: 'KARPEG003', alamat_email: 'adibaartanti@gmail.com', no_hp: '083456789012', foto_pegawai: 'assets/img/pegawai/doctors-3.jpg', user_id: 2 }
+            ];
+
+            db.kegiatan = [
+                { id: 1, judul: 'Posyandu Balita Desa Bunder', deskripsi: 'Kegiatan rutin posyandu untuk memantau kesehatan balita di Desa Bunder.', kategori: 'Posyandu', tempat: 'Desa Bunder', tanggal: '2025-03-05', sasaran: 'Balita dan Ibu', kutipan: 'Sehat sejak dini adalah kunci masa depan.', pegawai_id: 1 },
+                { id: 2, judul: 'Penyuluhan Gizi Seimbang', deskripsi: 'Edukasi penting tentang penerapan gizi seimbang untuk warga.', kategori: 'Penyuluhan', tempat: 'Aula Puskesmas', tanggal: '2025-03-10', sasaran: 'Seluruh Warga', kutipan: 'Gizi baik, hidup sehat.', pegawai_id: 2 },
+                { id: 3, judul: 'Pelatihan Pertolongan Pertama', deskripsi: 'Pelatihan dasar pertolongan pertama untuk kader kesehatan.', kategori: 'Pelatihan', tempat: 'Aula Puskesmas', tanggal: '2025-04-01', sasaran: 'Kader Kesehatan', kutipan: 'Kader tangguh, masyarakat sehat.', pegawai_id: 3 }
+            ];
+
+            db.gambar_kegiatan = [
+                { id: 1, kegiatan_id: 1, gambar: 'assets/img/kegiatan/gallery-1.jpg,assets/img/kegiatan/gallery-2.jpg,assets/img/kegiatan/gallery-3.jpg,assets/img/kegiatan/gallery-4.jpg' }, { id: 2, kegiatan_id: 2, gambar: 'assets/img/kegiatan/gallery-2.jpg,assets/img/kegiatan/gallery-1.jpg,assets/img/kegiatan/gallery-3.jpg,assets/img/kegiatan/gallery-4.jpg' }, { id: 3, kegiatan_id: 3, gambar: 'assets/img/kegiatan/gallery-3.jpg,assets/img/kegiatan/gallery-2.jpg,assets/img/kegiatan/gallery-1.jpg,assets/img/kegiatan/gallery-4.jpg' }
+            ];
+
+            db.berita = [
+                { id: 1, judul: 'Sosialisasi ODF Puskesmas Bunder', gambar: 'assets/img/blog/blog-6.jpeg', tanggal: '2025-02-22', konten: 'Puskesmas Bunder telah mengadakan sosialisasi terkait program Open Defecation Free (ODF) atau Bebas Buang Air Besar Sembarangan...', komentar: 12, subjudul: 'contoh sub judul', isi: 'Similique neque nam consequuntur ad non maxime', kategori: 'Informasi', tags: 'Creative', views: 20, banner: 'non active', pegawai_id: 1 },
+                { id: 2, judul: 'Edukasi Gizi Seimbang MBG Wilayah Gegesik', gambar: 'assets/img/blog/blog-5.jpeg', tanggal: '2025-02-21', konten: 'Program Makan Bergizi Gratis (MBG) telah resmi dimulai di Kabupaten Cirebon...', komentar: 12, subjudul: null, isi: null, kategori: 'Berita', tags: 'Tips', views: 8, banner: 'non active', pegawai_id: 2 },
+                { id: 3, judul: 'Kegiatan Kelas Ibu Hamil dan VCT', gambar: 'assets/img/blog/blog-4.jpeg', tanggal: '2025-02-20', konten: 'Desa Luwung Kencana, yang terletak di Kecamatan Susukan, Kabupaten Cirebon, Jawa Barat, telah mengadakan berbagai kegiatan kesehatan...', komentar: 12, subjudul: null, isi: null, kategori: 'Berita', tags: 'Tips', views: 6, banner: 'non active', pegawai_id: 3 },
+                { id: 4, judul: 'Kegiatan Kesorga Kesehatan Jamaah Haji', gambar: 'assets/img/blog/blog-3.jpeg', tanggal: '2025-02-20', konten: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', komentar: 12, subjudul: null, isi: null, kategori: 'Berita', tags: 'Kesehatan', views: 5, banner: 'active', pegawai_id: 3 },
+                { id: 5, judul: 'Puskesmas Bunder Dolan Ning Dieng', gambar: 'assets/img/dolan.jpeg', tanggal: '2021-01-19', konten: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', komentar: 12, subjudul: null, isi: null, kategori: 'Berita', tags: 'Inovasi', views: 4, banner: 'active', pegawai_id: 1 },
+                { id: 6, judul: 'Akreditasi Puskesmas Bunder', gambar: 'assets/img/hero-bg.jpg', tanggal: '2023-12-30', konten: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', komentar: 12, subjudul: null, isi: null, kategori: 'Berita', tags: 'Tips', views: 3, banner: 'active', pegawai_id: 2 }
+            ];
+        }
+
+        // Initialize
+        initSampleData();
+
+        // Router
+        const router = {
+            currentPage: 'dashboard',
+            navigate(page) {
+                this.currentPage = page;
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                    if (item.dataset.page === page) {
+                        item.classList.add('active');
+                    }
+                });
+                this.render();
+            },
+            render() {
+                const contentEl = document.getElementById('page-content');
+                switch(this.currentPage) {
+                    case 'dashboard': contentEl.innerHTML = renderDashboard(); break;
+                    case 'Absensi': contentEl.innerHTML = renderAbsensi(); break;
+                    case 'E-Arsip': contentEl.innerHTML = renderEArsip(); break;
+                    case 'users': contentEl.innerHTML = renderUsers(); attachUsersEvents(); break;
+                    case 'pegawai': contentEl.innerHTML = renderPegawai(); attachPegawaiEvents(); break;
+                    case 'kegiatan': contentEl.innerHTML = renderKegiatan(); attachKegiatanEvents(); break;
+                    case 'berita': contentEl.innerHTML = renderBerita(); attachBeritaEvents(); break;
+                    case 'hak-akses': contentEl.innerHTML = renderHakAkses(); attachHakAksesEvents(); break;
+                    case 'pengaturan': contentEl.innerHTML = renderPengaturan(); break;
+                    case 'panduan': contentEl.innerHTML = renderPanduan(); break;
+                    default: contentEl.innerHTML = renderDashboard();
+                }
+            }
+        };
+        
+        // --- RENDER FUNCTIONS --- //
+        
+        function renderDashboard() {
+            return `
+                <div class="page-header">
+                    <h1>Dashboard Overview</h1>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Total Users</div>
+                            <div class="stat-card-icon"><i class="fas fa-users"></i></div>
+                        </div>
+                        <div class="stat-card-value">${db.users.length}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Total Pegawai</div>
+                            <div class="stat-card-icon"><i class="fas fa-user-md"></i></div>
+                        </div>
+                        <div class="stat-card-value">${db.pegawai_puskesmas.length}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Total Kegiatan</div>
+                            <div class="stat-card-icon"><i class="fas fa-calendar-check"></i></div>
+                        </div>
+                        <div class="stat-card-value">${db.kegiatan.length}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Total Berita</div>
+                            <div class="stat-card-icon"><i class="fas fa-newspaper"></i></div>
+                        </div>
+                        <div class="stat-card-value">${db.berita.length}</div>
+                    </div>
+                </div>
+                
+                <div class="content-card">
+                    <div class="card-header"><h2 class="card-title">Kegiatan Terbaru</h2></div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Judul</th><th>Kategori</th><th>Tanggal</th><th>Tempat</th></tr></thead>
+                            <tbody>${db.kegiatan.slice(0, 5).map(k => `
+                                <tr>
+                                    <td><strong>${k.judul}</strong></td>
+                                    <td><span class="badge status-info">${k.kategori}</span></td>
+                                    <td>${new Date(k.tanggal).toLocaleDateString('id-ID')}</td>
+                                    <td>${k.tempat}</td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="content-card">
+                    <div class="card-header"><h2 class="card-title">Berita Terbaru</h2></div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Judul</th><th>Kategori</th><th>Tanggal</th><th>Views</th></tr></thead>
+                            <tbody>${db.berita.slice(0, 5).map(b => `
+                                <tr>
+                                    <td><strong>${b.judul}</strong></td>
+                                    <td><span class="badge status-completed">${b.kategori}</span></td>
+                                    <td>${new Date(b.tanggal).toLocaleDateString('id-ID')}</td>
+                                    <td>${b.views} views</td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAbsensi() {
+            return `
+                <div class="page-header">
+                    <h1>Manajemen Absensi</h1>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Hadir</div>
+                            <div class="stat-card-icon" style="color: var(--success-color);"><i class="fas fa-check-circle"></i></div>
+                        </div>
+                        <div class="stat-card-value">28</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Izin</div>
+                            <div class="stat-card-icon" style="color: #3b82f6;"><i class="fas fa-file-alt"></i></div>
+                        </div>
+                        <div class="stat-card-value">1</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Sakit</div>
+                            <div class="stat-card-icon" style="color: #dd6b20;"><i class="fas fa-notes-medical"></i></div>
+                        </div>
+                        <div class="stat-card-value">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Alpa</div>
+                            <div class="stat-card-icon" style="color: var(--error-color);"><i class="fas fa-times-circle"></i></div>
+                        </div>
+                        <div class="stat-card-value">1</div>
+                    </div>
+                </div>
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Daftar Kehadiran Hari Ini (15 Okt 2025)</h2>
+                        <div class="table-actions">
+                            <input type="date" class="form-control" value="2025-10-15">
+                            <button class="btn btn-secondary"><i class="fas fa-file-excel"></i> Export Excel</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nama Pegawai</th>
+                                    <th>Jam Masuk</th>
+                                    <th>Jam Pulang</th>
+                                    <th>Status</th>
+                                    <th>Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Solekhin, S.Kep.,Ners</strong></td>
+                                    <td>07:55</td>
+                                    <td>15:02</td>
+                                    <td><span class="badge status-active">Hadir</span></td>
+                                    <td>-</td>
+                                </tr>
+                                 <tr>
+                                    <td><strong>dr. Wikan Pambudi</strong></td>
+                                    <td>08:10</td>
+                                    <td>-</td>
+                                    <td><span class="badge status-pending" style="background-color: #fffaf0; color: #dd6b20;">Terlambat</span></td>
+                                    <td>-</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Adiba Artanti</strong></td>
+                                    <td>-</td>
+                                    <td>-</td>
+                                    <td><span class="badge status-info">Izin</span></td>
+                                    <td>Acara keluarga</td>
+                                </tr>
+                                <tr>
+                                     <td><strong>Pegawai Contoh 1</strong></td>
+                                    <td>07:59</td>
+                                    <td>15:00</td>
+                                    <td><span class="badge status-active">Hadir</span></td>
+                                    <td>-</td>
+                                </tr>
+                                 <tr>
+                                     <td><strong>Pegawai Contoh 2</strong></td>
+                                    <td>-</td>
+                                    <td>-</td>
+                                    <td><span class="badge status-non-active">Alpa</span></td>
+                                    <td>Tanpa Keterangan</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderEArsip() {
+            return `
+                <div class="page-header">
+                    <h1>E-Arsip Dokumen</h1>
+                </div>
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Daftar Dokumen</h2>
+                        <div class="table-actions">
+                            <select class="form-control" style="min-width: 200px;">
+                                <option>Semua Kategori</option>
+                                <option>Surat Masuk</option>
+                                <option>Surat Keluar</option>
+                                <option>Dokumen Kepegawaian</option>
+                                <option>Laporan Keuangan</option>
+                            </select>
+                            <button class="btn btn-primary"><i class="fas fa-upload"></i> Unggah Dokumen</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-file-alt"></i> Nama File</th>
+                                    <th><i class="fas fa-folder"></i> Kategori</th>
+                                    <th><i class="fas fa-calendar-day"></i> Tanggal Unggah</th>
+                                    <th><i class="fas fa-database"></i> Ukuran</th>
+                                    <th><i class="fas fa-cogs"></i> Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Surat Undangan Rapat Dinkes.pdf</strong></td>
+                                    <td>Surat Masuk</td>
+                                    <td>14 Oktober 2025</td>
+                                    <td>1.2 MB</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-sm btn-secondary" title="Lihat"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-secondary" title="Unduh"><i class="fas fa-download"></i></button>
+                                            <button class="btn btn-sm btn-danger" title="Hapus"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Laporan Bulanan September.xlsx</strong></td>
+                                    <td>Laporan Keuangan</td>
+                                    <td>10 Oktober 2025</td>
+                                    <td>850 KB</td>
+                                     <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-sm btn-secondary" title="Lihat"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-secondary" title="Unduh"><i class="fas fa-download"></i></button>
+                                            <button class="btn btn-sm btn-danger" title="Hapus"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>SK Kenaikan Pangkat Adiba A.pdf</strong></td>
+                                    <td>Dokumen Kepegawaian</td>
+                                    <td>5 Oktober 2025</td>
+                                    <td>2.5 MB</td>
+                                     <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-sm btn-secondary" title="Lihat"><i class="fas fa-eye"></i></button>
+                                            <button class="btn btn-sm btn-secondary" title="Unduh"><i class="fas fa-download"></i></button>
+                                            <button class="btn btn-sm btn-danger" title="Hapus"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPengaturan() {
+            return `
+                <style>
+                    .tabs { display: flex; border-bottom: 1px solid var(--border-color); margin-bottom: 24px; }
+                    .tab-btn { padding: 12px 20px; cursor: pointer; border: none; background: none; font-size: 16px; font-weight: 500; color: var(--text-secondary); border-bottom: 3px solid transparent; }
+                    .tab-btn.active { color: var(--accent-color); border-bottom-color: var(--accent-color); }
+                    .tab-content { display: none; animation: fadeIn 0.5s; }
+                    .tab-content.active { display: block; }
+                </style>
+                <div class="page-header">
+                    <h1>Pengaturan</h1>
+                </div>
+                <div class="content-card">
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="switchTab(event, 'profil')"><i class="fas fa-hospital"></i> Profil Puskesmas</button>
+                        <button class="tab-btn" onclick="switchTab(event, 'umum')"><i class="fas fa-sliders-h"></i> Umum</button>
+                        <button class="tab-btn" onclick="switchTab(event, 'keamanan')"><i class="fas fa-shield-alt"></i> Keamanan</button>
+                    </div>
+
+                    <div id="profil" class="tab-content active">
+                        <h3 class="card-title" style="margin-bottom: 20px;">Informasi Instansi</h3>
+                        <div class="form-grid">
+                            <div class="form-group"><label class="form-label">Nama Puskesmas</label><input type="text" class="form-control" value="Puskesmas Bunder"></div>
+                            <div class="form-group"><label class="form-label">Email Instansi</label><input type="email" class="form-control" value="puskesmas.bunder@cirebonkab.go.id"></div>
+                            <div class="form-group"><label class="form-label">No. Telepon</label><input type="text" class="form-control" value="(0231) 123-456"></div>
+                            <div class="form-group"><label class="form-label">Kepala Puskesmas</label><input type="text" class="form-control" value="Solekhin, S.Kep.,Ners"></div>
+                        </div>
+                        <div class="form-group"><label class="form-label">Alamat</label><textarea class="form-control">Jl. Raya Bunder No. 1, Kec. Susukan, Kabupaten Cirebon</textarea></div>
+                        <div class="form-group"><label class="form-label">Logo Instansi</label><input type="file" class="form-control"></div>
+                    </div>
+
+                    <div id="umum" class="tab-content">
+                        <h3 class="card-title" style="margin-bottom: 20px;">Pengaturan Umum</h3>
+                        <div class="form-group"><label class="form-label">Bahasa</label><select class="form-control"><option>Bahasa Indonesia</option><option>English</option></select></div>
+                        <div class="form-group"><label class="form-label">Zona Waktu</label><select class="form-control"><option>(GMT+07:00) Jakarta</option></select></div>
+                    </div>
+
+                    <div id="keamanan" class="tab-content">
+                        <h3 class="card-title" style="margin-bottom: 20px;">Ganti Password</h3>
+                        <div class="form-group"><label class="form-label">Password Saat Ini</label><input type="password" class="form-control"></div>
+                        <div class="form-group"><label class="form-label">Password Baru</label><input type="password" class="form-control"></div>
+                        <div class="form-group"><label class="form-label">Konfirmasi Password Baru</label><input type="password" class="form-control"></div>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: flex-end; margin-top: 25px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+                        <button class="btn btn-primary"><i class="fas fa-save"></i> Simpan Perubahan</button>
+                    </div>
+                </div>
+                <script>
+                    function switchTab(event, tabName) {
+                        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                        document.getElementById(tabName).classList.add('active');
+                        event.currentTarget.classList.add('active');
+                    }
+                <\/script>
+            `;
+        }
+
+        function renderPanduan() {
+            return `
+                <style>
+                    .accordion-item { border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
+                    .accordion-header { background-color: var(--bg-main); padding: 16px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+                    .accordion-body { padding: 16px; border-top: 1px solid var(--border-color); display: none; line-height: 1.6; }
+                    .accordion-header .icon::after { content: '\\f078'; font-family: 'Font Awesome 6 Free'; font-weight: 900; transition: transform 0.2s ease-in-out; }
+                    .accordion-item.active .accordion-header .icon::after { transform: rotate(180deg); }
+                    .accordion-item.active .accordion-body { display: block; }
+                </style>
+                <div class="page-header">
+                    <h1>Pusat Bantuan & Panduan</h1>
+                </div>
+                <div class="content-card">
+                    <h2 class="card-title">Pertanyaan Umum (FAQ)</h2>
+                    <div class="accordion" style="margin-top:20px;">
+                        <div class="accordion-item active">
+                            <div class="accordion-header" onclick="toggleAccordion(this)"><span>Bagaimana cara menambahkan data pegawai baru?</span><span class="icon"></span></div>
+                            <div class="accordion-body" style="display:block;">
+                                <p>Untuk menambahkan data pegawai baru, silakan masuk ke menu <strong>Pegawai</strong> di sidebar. Kemudian, klik tombol <strong>"+ Tambah Pegawai"</strong> di pojok kanan atas tabel. Isi semua data yang diperlukan pada formulir yang muncul, lalu klik <strong>"Simpan"</strong>.</p>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)"><span>Bagaimana cara mengubah hak akses seorang user?</span><span class="icon"></span></div>
+                            <div class="accordion-body">
+                                <p>Masuk ke menu <strong>Hak Akses</strong>. Pada tabel "User - Hak Akses Mapping", Anda dapat menghapus mapping yang lama dan menambahkan mapping baru dengan mengklik tombol <strong>"+ Tambah Mapping"</strong>.</p>
+                            </div>
+                        </div>
+                         <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)"><span>Di mana saya bisa mengunggah dokumen penting?</span><span class="icon"></span></div>
+                            <div class="accordion-body">
+                                <p>Semua dokumen dapat diarsipkan melalui menu <strong>E-Arsip</strong>. Pilih kategori yang sesuai dan klik tombol <strong>"Unggah Dokumen"</strong> untuk menambahkan file baru.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="content-card">
+                    <h2 class="card-title">Hubungi Tim Dukungan</h2>
+                    <p style="color: var(--text-secondary); margin-top: -15px; margin-bottom: 20px;">Punya pertanyaan lain? Jangan ragu untuk menghubungi kami.</p>
+                    <form>
+                        <div class="form-group"><label class="form-label">Subjek</label><input type="text" class="form-control" placeholder="Contoh: Kesulitan mencetak laporan"></div>
+                        <div class="form-group"><label class="form-label">Pesan Anda</label><textarea class="form-control" rows="5" placeholder="Jelaskan pertanyaan atau masalah Anda di sini..."></textarea></div>
+                        <div style="display: flex; justify-content: flex-end;">
+                             <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Kirim Pesan</button>
+                        </div>
+                    </form>
+                </div>
+                <script>
+                    function toggleAccordion(element) {
+                        const item = element.parentElement;
+                        const body = element.nextElementSibling;
+                        if (item.classList.contains('active')) {
+                            item.classList.remove('active');
+                            body.style.display = 'none';
+                        } else {
+                            // Optional: close other accordions
+                            // document.querySelectorAll('.accordion-item').forEach(otherItem => {
+                            //     otherItem.classList.remove('active');
+                            //     otherItem.querySelector('.accordion-body').style.display = 'none';
+                            // });
+                            item.classList.add('active');
+                            body.style.display = 'block';
+                        }
+                    }
+                <\/script>
+            `;
+        }
+
+        function renderUsers() {
+            return `
+                <div class="page-header"><h1>Manajemen Users</h1></div>
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Daftar Pengguna</h2>
+                        <button class="btn btn-primary" onclick="openUserModal()"><i class="fas fa-plus"></i> Tambah User</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Aksi</th></tr></thead>
+                            <tbody id="usersTableBody">${db.users.map(user => `
+                                <tr>
+                                    <td>${user.id}</td>
+                                    <td><strong>${user.username}</strong></td>
+                                    <td>${user.email}</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-sm btn-warning" onclick="editUser(${user.id})"><i class="fas fa-pencil-alt"></i> Edit</button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteUser(${user.id})"><i class="fas fa-trash"></i> Hapus</button>
+                                        </div>
+                                    </td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                ${renderUserModal()}
+            `;
+        }
+        
+        function renderPegawai() {
+             return `
+                <div class="page-header"><h1>Manajemen Pegawai</h1></div>
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Daftar Pegawai</h2>
+                        <button class="btn btn-primary" onclick="openPegawaiModal()"><i class="fas fa-plus"></i> Tambah Pegawai</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>ID</th><th>Nama</th><th>NIP/NIPPPK</th><th>Jabatan</th><th>Status</th><th>Aksi</th></tr></thead>
+                            <tbody id="pegawaiTableBody">${db.pegawai_puskesmas.map(p => `
+                                <tr>
+                                    <td>${p.id}</td>
+                                    <td><strong>${p.nama}</strong></td>
+                                    <td>${p.nip_nipppk}</td>
+                                    <td>${p.jabatan}</td>
+                                    <td><span class="badge status-completed">${p.status_kepegawaian}</span></td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-sm btn-warning" onclick="editPegawai(${p.id})"><i class="fas fa-pencil-alt"></i> Edit</button>
+                                            <button class="btn btn-sm btn-danger" onclick="deletePegawai(${p.id})"><i class="fas fa-trash"></i> Hapus</button>
+                                        </div>
+                                    </td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                ${renderPegawaiModal()}
+            `;
+        }
+        
+        function renderKegiatan() {
+             return `
+                <div class="page-header"><h1>Manajemen Kegiatan</h1></div>
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Daftar Kegiatan</h2>
+                        <button class="btn btn-primary" onclick="openKegiatanModal()"><i class="fas fa-plus"></i> Tambah Kegiatan</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>ID</th><th>Judul</th><th>Kategori</th><th>Tanggal</th><th>Tempat</th><th>Aksi</th></tr></thead>
+                            <tbody id="kegiatanTableBody">${db.kegiatan.map(k => `
+                                <tr>
+                                    <td>${k.id}</td>
+                                    <td><strong>${k.judul}</strong></td>
+                                    <td><span class="badge status-info">${k.kategori}</span></td>
+                                    <td>${new Date(k.tanggal).toLocaleDateString('id-ID')}</td>
+                                    <td>${k.tempat}</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-sm btn-warning" onclick="editKegiatan(${k.id})"><i class="fas fa-pencil-alt"></i> Edit</button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteKegiatan(${k.id})"><i class="fas fa-trash"></i> Hapus</button>
+                                        </div>
+                                    </td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                ${renderKegiatanModal()}
+            `;
+        }
+        
+        function renderBerita() {
+             return `
+                <div class="page-header"><h1>Manajemen Berita</h1></div>
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Daftar Berita</h2>
+                        <button class="btn btn-primary" onclick="openBeritaModal()"><i class="fas fa-plus"></i> Tambah Berita</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>ID</th><th>Judul</th><th>Kategori</th><th>Tanggal</th><th>Banner</th><th>Aksi</th></tr></thead>
+                            <tbody id="beritaTableBody">${db.berita.map(b => `
+                                <tr>
+                                    <td>${b.id}</td>
+                                    <td><strong>${b.judul}</strong></td>
+                                    <td><span class="badge status-completed">${b.kategori}</span></td>
+                                    <td>${new Date(b.tanggal).toLocaleDateString('id-ID')}</td>
+                                    <td><span class="badge ${b.banner === 'active' ? 'status-active' : 'status-non-active'}">${b.banner}</span></td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-sm btn-warning" onclick="editBerita(${b.id})"><i class="fas fa-pencil-alt"></i> Edit</button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteBerita(${b.id})"><i class="fas fa-trash"></i> Hapus</button>
+                                        </div>
+                                    </td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                ${renderBeritaModal()}
+            `;
+        }
+        
+        function renderHakAkses() {
+            return `
+                <div class="page-header"><h1>Manajemen Hak Akses</h1></div>
+                <div class="content-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Daftar Hak Akses</h2>
+                        <button class="btn btn-primary" onclick="openHakAksesModal()"><i class="fas fa-plus"></i> Tambah Hak Akses</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>ID</th><th>Area Akses</th><th>Sub Akses</th><th>Aksi</th></tr></thead>
+                            <tbody id="hakAksesTableBody">${db.hak_akses.map(ha => `
+                                <tr>
+                                    <td>${ha.id}</td>
+                                    <td><strong>${ha.area_akses}</strong></td>
+                                    <td><span class="badge status-info">${db.sub_akses.filter(sa => sa.akses_id === ha.id).length} item</span></td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-sm" onclick="manageSubAkses(${ha.id})"><i class="fas fa-list-ul"></i> Sub Akses</button>
+                                            <button class="btn btn-sm btn-warning" onclick="editHakAkses(${ha.id})"><i class="fas fa-pencil-alt"></i> Edit</button>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteHakAkses(${ha.id})"><i class="fas fa-trash"></i> Hapus</button>
+                                        </div>
+                                    </td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="content-card">
+                     <div class="card-header">
+                        <h2 class="card-title">User - Hak Akses Mapping</h2>
+                        <button class="btn btn-primary" onclick="openUserAksesModal()"><i class="fas fa-plus"></i> Tambah Mapping</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>User</th><th>Hak Akses</th><th>Aksi</th></tr></thead>
+                            <tbody>${db.user_akses.map(ua => `
+                                <tr>
+                                    <td><strong>${db.users.find(u => u.id === ua.user_id)?.username || 'N/A'}</strong></td>
+                                    <td><span class="badge status-completed">${db.hak_akses.find(a => a.id === ua.akses_id)?.area_akses || 'N/A'}</span></td>
+                                    <td><button class="btn btn-sm btn-danger" onclick="deleteUserAkses(${ua.user_id}, ${ua.akses_id})"><i class="fas fa-trash"></i> Hapus</button></td>
+                                </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                ${renderHakAksesModals()}
+            `;
+        }
+        
+        // --- MODAL RENDER FUNCTIONS --- //
+        function renderUserModal() {
+            return `
+                <div class="modal" id="userModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 class="modal-title" id="userModalTitle">Tambah User</h2>
+                            <button class="close-modal" onclick="closeModal('userModal')">✕</button>
+                        </div>
+                        <form id="userForm">
+                            <input type="hidden" id="userId">
+                            <div class="form-group"><label class="form-label">Username *</label><input type="text" class="form-control" id="username" required></div>
+                            <div class="form-group"><label class="form-label">Password *</label><input type="password" class="form-control" id="password" required></div>
+                            <div class="form-group"><label class="form-label">Email *</label><input type="email" class="form-control" id="email" required></div>
+                            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 25px;">
+                                <button type="button" class="btn btn-secondary" onclick="closeModal('userModal')">Batal</button>
+                                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>`;
+        }
+        
+        function renderPegawaiModal() {
+            return `
+                <div class="modal" id="pegawaiModal">
+                    <div class="modal-content">
+                        <div class="modal-header"><h2 class="modal-title" id="pegawaiModalTitle">Tambah Pegawai</h2><button class="close-modal" onclick="closeModal('pegawaiModal')">✕</button></div>
+                        <form id="pegawaiForm">
+                            <input type="hidden" id="pegawaiId">
+                            <div class="form-grid">
+                                <div class="form-group"><label class="form-label">Nama Lengkap *</label><input type="text" class="form-control" id="pegawaiNama" required></div>
+                                <div class="form-group"><label class="form-label">Tempat, Tanggal Lahir *</label><input type="text" class="form-control" id="pegawaiTtl" required></div>
+                                <div class="form-group"><label class="form-label">Jenis Kelamin *</label><select class="form-control" id="pegawaiJk" required><option value="">Pilih</option><option value="Laki-Laki">Laki-Laki</option><option value="Perempuan">Perempuan</option></select></div>
+                                <div class="form-group"><label class="form-label">NIP/NIPPPK *</label><input type="text" class="form-control" id="pegawaiNip" required></div>
+                                <div class="form-group"><label class="form-label">Golongan *</label><input type="text" class="form-control" id="pegawaiGolongan" required></div>
+                                <div class="form-group"><label class="form-label">TMT Golongan *</label><input type="date" class="form-control" id="pegawaiTmtGol" required></div>
+                                <div class="form-group"><label class="form-label">Jabatan *</label><input type="text" class="form-control" id="pegawaiJabatan" required></div>
+                                <div class="form-group"><label class="form-label">TMT ASN *</label><input type="date" class="form-control" id="pegawaiTmtAsn" required></div>
+                                <div class="form-group"><label class="form-label">Pendidikan Terakhir *</label><input type="text" class="form-control" id="pegawaiPendidikan" required></div>
+                                <div class="form-group"><label class="form-label">Tahun Lulus *</label><input type="text" class="form-control" id="pegawaiTahun" required></div>
+                                <div class="form-group"><label class="form-label">Diklat Penjenjangan</label><input type="text" class="form-control" id="pegawaiDiklat"></div>
+                                <div class="form-group"><label class="form-label">Status Kepegawaian *</label><select class="form-control" id="pegawaiStatus" required><option value="">Pilih</option><option value="PNS">PNS</option><option value="PPPK">PPPK</option><option value="PPPK PARUH WAKTU">PPPK PARUH WAKTU</option><option value="HONORER">HONORER</option></select></div>
+                                <div class="form-group"><label class="form-label">Jenis Kepegawaian *</label><input type="text" class="form-control" id="pegawaiJenis" required></div>
+                                <div class="form-group"><label class="form-label">TMT Pegawai Puskesmas *</label><input type="date" class="form-control" id="pegawaiTmtPuskesmas" required></div>
+                                <div class="form-group"><label class="form-label">Masa Kerja (Tahun)</label><input type="number" class="form-control" id="pegawaiMasaKerja"></div>
+                                <div class="form-group"><label class="form-label">NPWP</label><input type="text" class="form-control" id="pegawaiNpwp"></div>
+                                <div class="form-group"><label class="form-label">No. Karpeg</label><input type="text" class="form-control" id="pegawaiKarpeg"></div>
+                                <div class="form-group"><label class="form-label">Email *</label><input type="email" class="form-control" id="pegawaiEmail" required></div>
+                                <div class="form-group"><label class="form-label">No. HP *</label><input type="text" class="form-control" id="pegawaiHp" required></div>
+                                <div class="form-group"><label class="form-label">User Terhubung</label><select class="form-control" id="pegawaiUserId"><option value="">Pilih User</option>${db.users.map(u => `<option value="${u.id}">${u.username}</option>`).join('')}</select></div>
+                            </div>
+                            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 25px;"><button type="button" class="btn btn-secondary" onclick="closeModal('pegawaiModal')">Batal</button><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button></div>
+                        </form>
+                    </div>
+                </div>`;
+        }
+
+        function renderKegiatanModal() {
+            return `<div class="modal" id="kegiatanModal">
+                <div class="modal-content">
+                    <div class="modal-header"><h2 class="modal-title" id="kegiatanModalTitle">Tambah Kegiatan</h2><button class="close-modal" onclick="closeModal('kegiatanModal')">✕</button></div>
+                    <form id="kegiatanForm">
+                        <input type="hidden" id="kegiatanId">
+                        <div class="form-group"><label class="form-label">Judul Kegiatan *</label><input type="text" class="form-control" id="kegiatanJudul" required></div>
+                        <div class="form-group"><label class="form-label">Deskripsi *</label><textarea class="form-control" id="kegiatanDeskripsi" required></textarea></div>
+                        <div class="form-grid">
+                            <div class="form-group"><label class="form-label">Kategori *</label><input type="text" class="form-control" id="kegiatanKategori" required></div>
+                            <div class="form-group"><label class="form-label">Tempat *</label><input type="text" class="form-control" id="kegiatanTempat" required></div>
+                            <div class="form-group"><label class="form-label">Tanggal *</label><input type="date" class="form-control" id="kegiatanTanggal" required></div>
+                            <div class="form-group"><label class="form-label">Sasaran *</label><input type="text" class="form-control" id="kegiatanSasaran" required></div>
+                        </div>
+                        <div class="form-group"><label class="form-label">Kutipan</label><textarea class="form-control" id="kegiatanKutipan"></textarea></div>
+                        <div class="form-group"><label class="form-label">Penanggung Jawab</label><select class="form-control" id="kegiatanPegawaiId"><option value="">Pilih Pegawai</option>${db.pegawai_puskesmas.map(p => `<option value="${p.id}">${p.nama}</option>`).join('')}</select></div>
+                        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 25px;"><button type="button" class="btn btn-secondary" onclick="closeModal('kegiatanModal')">Batal</button><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button></div>
+                    </form>
+                </div>
+            </div>`;
+        }
+        
+        function renderBeritaModal() {
+            return `<div class="modal" id="beritaModal">
+                <div class="modal-content">
+                    <div class="modal-header"><h2 class="modal-title" id="beritaModalTitle">Tambah Berita</h2><button class="close-modal" onclick="closeModal('beritaModal')">✕</button></div>
+                    <form id="beritaForm">
+                        <input type="hidden" id="beritaId">
+                        <div class="form-group"><label class="form-label">Judul Berita *</label><input type="text" class="form-control" id="beritaJudul" required></div>
+                        <div class="form-group"><label class="form-label">Sub Judul</label><input type="text" class="form-control" id="beritaSubjudul"></div>
+                        <div class="form-grid">
+                            <div class="form-group"><label class="form-label">Kategori *</label><select class="form-control" id="beritaKategori" required><option value="">Pilih Kategori</option><option value="Informasi">Informasi</option><option value="Berita">Berita</option></select></div>
+                            <div class="form-group"><label class="form-label">Tanggal *</label><input type="date" class="form-control" id="beritaTanggal" required></div>
+                        </div>
+                        <div class="form-group"><label class="form-label">Konten *</label><textarea class="form-control" id="beritaKonten" required style="min-height: 150px;"></textarea></div>
+                        <div class="form-group"><label class="form-label">Isi Lengkap</label><textarea class="form-control" id="beritaIsi" style="min-height: 150px;"></textarea></div>
+                        <div class="form-grid">
+                            <div class="form-group"><label class="form-label">Tags</label><input type="text" class="form-control" id="beritaTags" placeholder="pisahkan dengan koma"></div>
+                            <div class="form-group"><label class="form-label">Penulis</label><select class="form-control" id="beritaPegawaiId"><option value="">Pilih Pegawai</option>${db.pegawai_puskesmas.map(p => `<option value="${p.id}">${p.nama}</option>`).join('')}</select></div>
+                        </div>
+                        <div class="form-group"><label class="form-label"><input type="checkbox" id="beritaBanner"> Jadikan Banner Utama</label></div>
+                        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 25px;"><button type="button" class="btn btn-secondary" onclick="closeModal('beritaModal')">Batal</button><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button></div>
+                    </form>
+                </div>
+            </div>`;
+        }
+        
+        function renderHakAksesModals() {
+            return `
+            <div class="modal" id="hakAksesModal">
+                <div class="modal-content">
+                    <div class="modal-header"><h2 class="modal-title" id="hakAksesModalTitle">Tambah Hak Akses</h2><button class="close-modal" onclick="closeModal('hakAksesModal')">✕</button></div>
+                    <form id="hakAksesForm">
+                        <input type="hidden" id="hakAksesId">
+                        <div class="form-group"><label class="form-label">Area Akses *</label><input type="text" class="form-control" id="hakAksesArea" required></div>
+                        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 25px;"><button type="button" class="btn btn-secondary" onclick="closeModal('hakAksesModal')">Batal</button><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button></div>
+                    </form>
+                </div>
+            </div>
+            <div class="modal" id="subAksesModal">
+                <div class="modal-content">
+                    <div class="modal-header"><h2 class="modal-title" id="subAksesModalTitle">Sub Akses</h2><button class="close-modal" onclick="closeModal('subAksesModal')">✕</button></div>
+                    <div id="subAksesContent"></div>
+                </div>
+            </div>
+            <div class="modal" id="userAksesModal">
+                <div class="modal-content">
+                    <div class="modal-header"><h2 class="modal-title">Tambah User - Akses</h2><button class="close-modal" onclick="closeModal('userAksesModal')">✕</button></div>
+                    <form id="userAksesForm">
+                        <div class="form-group"><label class="form-label">User *</label><select class="form-control" id="userAksesUserId" required><option value="">Pilih User</option>${db.users.map(u => `<option value="${u.id}">${u.username}</option>`).join('')}</select></div>
+                        <div class="form-group"><label class="form-label">Hak Akses *</label><select class="form-control" id="userAksesAksesId" required><option value="">Pilih Hak Akses</option>${db.hak_akses.map(a => `<option value="${a.id}">${a.area_akses}</option>`).join('')}</select></div>
+                        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 25px;"><button type="button" class="btn btn-secondary" onclick="closeModal('userAksesModal')">Batal</button><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan</button></div>
+                    </form>
+                </div>
+            </div>`;
+        }
+
+        // --- ATTACH EVENT & CRUD FUNCTIONS --- //
+
+        // Generic Modal Controls
+        function closeModal(modalId) { document.getElementById(modalId).classList.remove('active'); }
+        function openModal(modalId) { document.getElementById(modalId).classList.add('active'); }
+        
+        // Users
+        function attachUsersEvents() {
+            document.getElementById('userForm').addEventListener('submit', e => { e.preventDefault(); saveUser(); });
+        }
+        function updateUsersTable() { router.navigate('users'); }
+        function openUserModal(id = null) {
+            const form = document.getElementById('userForm');
+            form.reset();
+            if (id) {
+                const user = db.users.find(u => u.id === id);
+                document.getElementById('userModalTitle').textContent = 'Edit User';
+                document.getElementById('userId').value = user.id;
+                document.getElementById('username').value = user.username;
+                document.getElementById('password').value = user.password;
+                document.getElementById('email').value = user.email;
+            } else {
+                document.getElementById('userModalTitle').textContent = 'Tambah User';
+                document.getElementById('userId').value = '';
+            }
+            openModal('userModal');
+        }
+        function saveUser() {
+            const id = document.getElementById('userId').value;
+            const userData = {
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value,
+                email: document.getElementById('email').value
+            };
+            if (id) {
+                const index = db.users.findIndex(u => u.id == id);
+                db.users[index] = { id: parseInt(id), ...userData };
+            } else {
+                userData.id = generateId(db.users);
+                db.users.push(userData);
+            }
+            closeModal('userModal');
+            updateUsersTable();
+        }
+        function editUser(id) { openUserModal(id); }
+        function deleteUser(id) { if (confirm('Yakin hapus user?')) { db.users = db.users.filter(u => u.id !== id); updateUsersTable(); }}
+
+        // Pegawai
+        function attachPegawaiEvents() {
+            document.getElementById('pegawaiForm').addEventListener('submit', e => { e.preventDefault(); savePegawai(); });
+        }
+        function updatePegawaiTable() { router.navigate('pegawai'); }
+        function openPegawaiModal(id = null) {
+            const form = document.getElementById('pegawaiForm');
+            form.reset();
+            if (id) {
+                const p = db.pegawai_puskesmas.find(p => p.id === id);
+                document.getElementById('pegawaiModalTitle').textContent = 'Edit Pegawai';
+                document.getElementById('pegawaiId').value = p.id;
+                document.getElementById('pegawaiNama').value = p.nama;
+                document.getElementById('pegawaiTtl').value = p.tempat_tanggal_lahir;
+                document.getElementById('pegawaiJk').value = p.jenis_kelamin;
+                document.getElementById('pegawaiNip').value = p.nip_nipppk;
+                document.getElementById('pegawaiGolongan').value = p.golongan;
+                document.getElementById('pegawaiTmtGol').value = p.tmt_golongan;
+                document.getElementById('pegawaiJabatan').value = p.jabatan;
+                document.getElementById('pegawaiTmtAsn').value = p.tmt_asn;
+                document.getElementById('pegawaiPendidikan').value = p.pendidikan_terakhir;
+                document.getElementById('pegawaiTahun').value = p.tahun;
+                document.getElementById('pegawaiDiklat').value = p.diklat_penjenjangan;
+                document.getElementById('pegawaiStatus').value = p.status_kepegawaian;
+                document.getElementById('pegawaiJenis').value = p.jenis_kepegawaian;
+                document.getElementById('pegawaiTmtPuskesmas').value = p.tmt_menjadi_pegawai_puskesmas;
+                document.getElementById('pegawaiMasaKerja').value = p.masa_kerja_keseluruhan;
+                document.getElementById('pegawaiNpwp').value = p.npwp;
+                document.getElementById('pegawaiKarpeg').value = p.karpeg;
+                document.getElementById('pegawaiEmail').value = p.alamat_email;
+                document.getElementById('pegawaiHp').value = p.no_hp;
+                document.getElementById('pegawaiUserId').value = p.user_id || '';
+            } else {
+                document.getElementById('pegawaiModalTitle').textContent = 'Tambah Pegawai';
+                document.getElementById('pegawaiId').value = '';
+            }
+            openModal('pegawaiModal');
+        }
+        function savePegawai() {
+            const id = document.getElementById('pegawaiId').value;
+            const data = {
+                nama: document.getElementById('pegawaiNama').value,
+                tempat_tanggal_lahir: document.getElementById('pegawaiTtl').value,
+                jenis_kelamin: document.getElementById('pegawaiJk').value,
+                nip_nipppk: document.getElementById('pegawaiNip').value,
+                golongan: document.getElementById('pegawaiGolongan').value,
+                tmt_golongan: document.getElementById('pegawaiTmtGol').value,
+                jabatan: document.getElementById('pegawaiJabatan').value,
+                tmt_asn: document.getElementById('pegawaiTmtAsn').value,
+                pendidikan_terakhir: document.getElementById('pegawaiPendidikan').value,
+                tahun: document.getElementById('pegawaiTahun').value,
+                diklat_penjenjangan: document.getElementById('pegawaiDiklat').value,
+                status_kepegawaian: document.getElementById('pegawaiStatus').value,
+                jenis_kepegawaian: document.getElementById('pegawaiJenis').value,
+                tmt_menjadi_pegawai_puskesmas: document.getElementById('pegawaiTmtPuskesmas').value,
+                masa_kerja_keseluruhan: parseInt(document.getElementById('pegawaiMasaKerja').value) || 0,
+                npwp: document.getElementById('pegawaiNpwp').value,
+                karpeg: document.getElementById('pegawaiKarpeg').value,
+                alamat_email: document.getElementById('pegawaiEmail').value,
+                no_hp: document.getElementById('pegawaiHp').value,
+                foto_pegawai: '',
+                user_id: document.getElementById('pegawaiUserId').value ? parseInt(document.getElementById('pegawaiUserId').value) : null
+            };
+            if (id) {
+                const index = db.pegawai_puskesmas.findIndex(p => p.id == id);
+                db.pegawai_puskesmas[index] = { id: parseInt(id), ...data };
+            } else {
+                data.id = generateId(db.pegawai_puskesmas);
+                db.pegawai_puskesmas.push(data);
+            }
+            closeModal('pegawaiModal');
+            updatePegawaiTable();
+        }
+        function editPegawai(id) { openPegawaiModal(id); }
+        function deletePegawai(id) { if (confirm('Yakin hapus pegawai?')) { db.pegawai_puskesmas = db.pegawai_puskesmas.filter(p => p.id !== id); updatePegawaiTable(); }}
+        
+        // Kegiatan
+        function attachKegiatanEvents() {
+            document.getElementById('kegiatanForm').addEventListener('submit', e => { e.preventDefault(); saveKegiatan(); });
+        }
+        function updateKegiatanTable() { router.navigate('kegiatan'); }
+        function openKegiatanModal(id = null) {
+            const form = document.getElementById('kegiatanForm');
+            form.reset();
+            if (id) {
+                const k = db.kegiatan.find(k => k.id === id);
+                document.getElementById('kegiatanModalTitle').textContent = 'Edit Kegiatan';
+                document.getElementById('kegiatanId').value = k.id;
+                document.getElementById('kegiatanJudul').value = k.judul;
+                document.getElementById('kegiatanDeskripsi').value = k.deskripsi;
+                document.getElementById('kegiatanKategori').value = k.kategori;
+                document.getElementById('kegiatanTempat').value = k.tempat;
+                document.getElementById('kegiatanTanggal').value = k.tanggal;
+                document.getElementById('kegiatanSasaran').value = k.sasaran;
+                document.getElementById('kegiatanKutipan').value = k.kutipan;
+                document.getElementById('kegiatanPegawaiId').value = k.pegawai_id || '';
+            } else {
+                document.getElementById('kegiatanModalTitle').textContent = 'Tambah Kegiatan';
+                document.getElementById('kegiatanId').value = '';
+            }
+            openModal('kegiatanModal');
+        }
+        function saveKegiatan() {
+            const id = document.getElementById('kegiatanId').value;
+            const data = {
+                judul: document.getElementById('kegiatanJudul').value,
+                deskripsi: document.getElementById('kegiatanDeskripsi').value,
+                kategori: document.getElementById('kegiatanKategori').value,
+                tempat: document.getElementById('kegiatanTempat').value,
+                tanggal: document.getElementById('kegiatanTanggal').value,
+                sasaran: document.getElementById('kegiatanSasaran').value,
+                kutipan: document.getElementById('kegiatanKutipan').value,
+                pegawai_id: document.getElementById('kegiatanPegawaiId').value ? parseInt(document.getElementById('kegiatanPegawaiId').value) : null
+            };
+            if (id) {
+                const index = db.kegiatan.findIndex(k => k.id == id);
+                db.kegiatan[index] = { id: parseInt(id), ...data };
+            } else {
+                data.id = generateId(db.kegiatan);
+                db.kegiatan.push(data);
+            }
+            closeModal('kegiatanModal');
+            updateKegiatanTable();
+        }
+        function editKegiatan(id) { openKegiatanModal(id); }
+        function deleteKegiatan(id) { if (confirm('Yakin hapus kegiatan?')) { db.kegiatan = db.kegiatan.filter(k => k.id !== id); updateKegiatanTable(); }}
+
+        // Berita
+        function attachBeritaEvents() {
+            document.getElementById('beritaForm').addEventListener('submit', e => { e.preventDefault(); saveBerita(); });
+        }
+        function updateBeritaTable() { router.navigate('berita'); }
+        function openBeritaModal(id = null) {
+            const form = document.getElementById('beritaForm');
+            form.reset();
+            if (id) {
+                const b = db.berita.find(b => b.id === id);
+                document.getElementById('beritaModalTitle').textContent = 'Edit Berita';
+                document.getElementById('beritaId').value = b.id;
+                document.getElementById('beritaJudul').value = b.judul;
+                document.getElementById('beritaSubjudul').value = b.subjudul;
+                document.getElementById('beritaKategori').value = b.kategori;
+                document.getElementById('beritaTanggal').value = b.tanggal;
+                document.getElementById('beritaKonten').value = b.konten;
+                document.getElementById('beritaIsi').value = b.isi;
+                document.getElementById('beritaTags').value = b.tags;
+                document.getElementById('beritaPegawaiId').value = b.pegawai_id || '';
+                document.getElementById('beritaBanner').checked = b.banner === 'active';
+            } else {
+                document.getElementById('beritaModalTitle').textContent = 'Tambah Berita';
+                document.getElementById('beritaId').value = '';
+            }
+            openModal('beritaModal');
+        }
+        function saveBerita() {
+            const id = document.getElementById('beritaId').value;
+            const data = {
+                judul: document.getElementById('beritaJudul').value,
+                subjudul: document.getElementById('beritaSubjudul').value,
+                kategori: document.getElementById('beritaKategori').value,
+                tanggal: document.getElementById('beritaTanggal').value,
+                konten: document.getElementById('beritaKonten').value,
+                isi: document.getElementById('beritaIsi').value,
+                tags: document.getElementById('beritaTags').value,
+                pegawai_id: document.getElementById('beritaPegawaiId').value ? parseInt(document.getElementById('beritaPegawaiId').value) : null,
+                banner: document.getElementById('beritaBanner').checked ? 'active' : 'non active',
+                gambar: '',
+                komentar: 0,
+                views: id ? db.berita.find(b => b.id == id).views : 0
+            };
+            if (id) {
+                const index = db.berita.findIndex(b => b.id == id);
+                db.berita[index] = { id: parseInt(id), ...data };
+            } else {
+                data.id = generateId(db.berita);
+                db.berita.push(data);
+            }
+            closeModal('beritaModal');
+            updateBeritaTable();
+        }
+        function editBerita(id) { openBeritaModal(id); }
+        function deleteBerita(id) { if (confirm('Yakin hapus berita?')) { db.berita = db.berita.filter(b => b.id !== id); updateBeritaTable(); }}
+        
+        // Hak Akses
+        function attachHakAksesEvents() {
+            document.getElementById('hakAksesForm').addEventListener('submit', e => { e.preventDefault(); saveHakAkses(); });
+            document.getElementById('userAksesForm').addEventListener('submit', e => { e.preventDefault(); saveUserAkses(); });
+        }
+        function updateHakAksesTable() { router.navigate('hak-akses'); }
+        function openHakAksesModal(id = null) {
+            const form = document.getElementById('hakAksesForm');
+            form.reset();
+            if (id) {
+                const a = db.hak_akses.find(a => a.id === id);
+                document.getElementById('hakAksesModalTitle').textContent = 'Edit Hak Akses';
+                document.getElementById('hakAksesId').value = a.id;
+                document.getElementById('hakAksesArea').value = a.area_akses;
+            } else {
+                document.getElementById('hakAksesModalTitle').textContent = 'Tambah Hak Akses';
+                document.getElementById('hakAksesId').value = '';
+            }
+            openModal('hakAksesModal');
+        }
+        function saveHakAkses() {
+            const id = document.getElementById('hakAksesId').value;
+            const data = { area_akses: document.getElementById('hakAksesArea').value };
+            if (id) {
+                const index = db.hak_akses.findIndex(a => a.id == id);
+                db.hak_akses[index] = { id: parseInt(id), ...data };
+            } else {
+                data.id = generateId(db.hak_akses);
+                db.hak_akses.push(data);
+            }
+            closeModal('hakAksesModal');
+            updateHakAksesTable();
+        }
+        function editHakAkses(id) { openHakAksesModal(id); }
+        function deleteHakAkses(id) { if (confirm('Yakin hapus hak akses?')) { db.hak_akses = db.hak_akses.filter(a => a.id !== id); db.sub_akses = db.sub_akses.filter(sa => sa.akses_id !== id); updateHakAksesTable(); }}
+        function manageSubAkses(aksesId) {
+            const akses = db.hak_akses.find(a => a.id === aksesId);
+            const subAksesList = db.sub_akses.filter(sa => sa.akses_id === aksesId);
+            const content = `<div style="margin-bottom: 20px;"><h3 style="color: var(--text-primary); margin-bottom: 10px;">Area Akses: ${akses.area_akses}</h3></div>
+                <div class="form-group"><label class="form-label">Tambah Sub Akses Baru</label><div style="display: flex; gap: 10px;"><input type="text" class="form-control" id="newSubAkses" placeholder="Nama sub akses"><button class="btn btn-primary" onclick="addSubAkses(${aksesId})"><i class="fas fa-plus"></i> Tambah</button></div></div>
+                <div class="table-container" style="margin-top: 20px;"><table><thead><tr><th>ID</th><th>Sub Area Akses</th><th>Aksi</th></tr></thead><tbody>
+                    ${subAksesList.map(sa => `<tr><td>${sa.id}</td><td><strong>${sa.sub_area_akses}</strong></td><td><button class="btn btn-sm btn-danger" onclick="deleteSubAkses(${sa.id}, ${aksesId})"><i class="fas fa-trash"></i> Hapus</button></td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;">Belum ada sub akses.</td></tr>'}
+                </tbody></table></div>`;
+            document.getElementById('subAksesContent').innerHTML = content;
+            openModal('subAksesModal');
+        }
+        function addSubAkses(aksesId) {
+            const name = document.getElementById('newSubAkses').value;
+            if (!name) return alert('Nama sub akses tidak boleh kosong!');
+            db.sub_akses.push({ id: generateId(db.sub_akses), akses_id: aksesId, sub_area_akses: name });
+            manageSubAkses(aksesId); // Refresh modal content
+            updateHakAksesTable(); // Refresh main table
+        }
+        function deleteSubAkses(id, aksesId) {
+            if (confirm('Hapus sub akses ini?')) {
+                db.sub_akses = db.sub_akses.filter(sa => sa.id !== id);
+                manageSubAkses(aksesId); // Refresh modal content
+                updateHakAksesTable(); // Refresh main table
+            }
+        }
+        function openUserAksesModal() { openModal('userAksesModal'); }
+        function saveUserAkses() {
+            const userId = parseInt(document.getElementById('userAksesUserId').value);
+            const aksesId = parseInt(document.getElementById('userAksesAksesId').value);
+            if (!userId || !aksesId) return alert('Pilih user dan hak akses!');
+            if (db.user_akses.find(ua => ua.user_id === userId && ua.akses_id === aksesId)) return alert('Mapping ini sudah ada!');
+            db.user_akses.push({ user_id: userId, akses_id: aksesId });
+            closeModal('userAksesModal');
+            updateHakAksesTable();
+        }
+        function deleteUserAkses(userId, aksesId) { if (confirm('Hapus mapping ini?')) { db.user_akses = db.user_akses.filter(ua => !(ua.user_id === userId && ua.akses_id === aksesId)); updateHakAksesTable(); }}
+        
+        // Init
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                router.navigate(this.dataset.page);
+            });
+        });
+        
+        router.navigate('dashboard');
+    </script>
+</body>
+</html>

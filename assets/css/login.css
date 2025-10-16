@@ -1,0 +1,378 @@
+:root {
+    --bg-dark: #0f0f1e;
+    --card-bg: #ffffff;
+    --illustration-bg: #f3f4f6;
+    --text-primary: #121212;
+    --text-secondary: #6b7280;
+    --btn-primary: #1f2937;
+    --border-color: #e5e7eb;
+    --char-orange: #ff8c5a;
+    --char-purple: #6c47ff;
+    --char-black: #2d2d2d;
+    --char-yellow: #ffd93d;
+    --error-color: #e53e3e;
+    --success-color: #38a169;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-dark);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: var(--text-primary);
+    padding: 20px;
+}
+
+.login-container { 
+    display: flex; 
+    width: 100%;
+    max-width: 900px; 
+    height: auto;
+    min-height: 600px;
+    background-color: var(--card-bg); 
+    border-radius: 24px; 
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4); 
+    overflow: hidden;
+    flex-direction: column;
+}
+
+@media (min-width: 768px) {
+    .login-container {
+        flex-direction: row;
+        height: 600px;
+    }
+}
+
+.illustration-panel { 
+    flex-basis: 50%; 
+    background-color: var(--illustration-bg); 
+    display: flex; 
+    justify-content: center; 
+    align-items: flex-end; 
+    position: relative; 
+    padding: 40px 20px; 
+    overflow: hidden; 
+    min-height: 300px;
+}
+
+.character-container { 
+    width: 100%;
+    max-width: 380px; 
+    height: 280px; 
+    position: relative; 
+}
+
+.character { position: absolute; bottom: 0; transition: transform 0.4s ease; }
+.face { position: absolute; width: 100%; height: 100%; transition: all 0.4s ease; }
+.eyes { display: flex; position: absolute; width: 100%; justify-content: center; transition: all 0.3s ease; }
+.eye { position: relative; transition: all 0.3s ease; }
+.pupil { position: absolute; top: 50%; left: 50%; background-color: #000; border-radius: 50%; transition: transform 0.2s ease-out; transform: translate(-50%, -50%); }
+.mouth { position: absolute; transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55); }
+
+/* Character Base Styles */
+.character.orange { width: 220px; height: 110px; background-color: var(--char-orange); border-radius: 110px 110px 0 0; left: 30px; z-index: 4; }
+.orange .eyes { top: 38%; gap: 32px; }
+.orange .eye { width: 12px; height: 12px; background-color: #000; border-radius: 50%; }
+.orange .mouth { width: 35px; height: 18px; bottom: 20px; left: 50%; transform: translateX(-50%); border: 3px solid #000; border-color: transparent transparent #000 transparent; border-radius: 0 0 18px 18px; }
+
+.character.purple { width: 140px; height: 340px; border-radius: 10px; background-color: var(--char-purple); left: 130px; z-index: 1; }
+.purple .eyes { top: 14%; gap: 38px; }
+.purple .eye { width: 20px; height: 20px; background-color: var(--illustration-bg); border: 3px solid #000; border-radius: 50%; overflow: hidden; }
+.purple .pupil { width: 6px; height: 6px; }
+.purple .mouth { width: 30px; height: 3px; top: 24%; left: 50%; transform: translateX(-50%); background-color: #000; border-radius: 2px; }
+
+.character.black { width: 110px; height: 240px; border-radius: 5px; background-color: var(--char-black); left: 190px; z-index: 3; }
+.black .eyes { top: 18%; gap: 22px; }
+.black .eye { width: 24px; height: 24px; background-color: white; border-radius: 50%; overflow: hidden; }
+.black .pupil { width: 11px; height: 11px; }
+
+.character.yellow { width: 105px; height: 140px; background-color: var(--char-yellow); border-radius: 55px 55px 0 0; left: 250px; z-index: 4; }
+.yellow .eyes { top: 28%; left: -28px; }
+.yellow .eye { width: 9px; height: 9px; background-color: #000; border-radius: 50%; }
+.yellow .mouth { width: 55px; height: 5px; top: 42%; left: 72%; border-radius: 3px; background-color: #000; }
+
+/* --- ANIMATIONS --- */
+@keyframes nod {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(8px); }
+}
+
+/* --- CHARACTER STATES --- */
+
+/* STATE: HAPPY (Default) */
+.happy .orange .mouth { width: 40px; height: 20px; border-radius: 0 0 20px 20px; }
+.happy .purple .mouth { width: 35px; height: 15px; border: 3px solid #000; border-color: transparent transparent #000 transparent; background: transparent; border-radius: 0 0 15px 15px; top: 22%; }
+
+/* STATE: TYPING (Nodding with face only) */
+.typing .face { animation: nod 0.8s infinite ease-in-out; }
+.typing .purple .face { animation-delay: 0.1s; animation-duration: 0.9s; }
+.typing .black .face { animation-delay: 0.2s; }
+.typing .yellow .face { animation-delay: 0.15s; animation-duration: 0.85s; }
+/* "Oooo" mouths */
+.typing .orange .mouth { width: 20px; height: 20px; border-radius: 50%; border-color: #000; bottom: 22px; }
+.typing .purple .mouth { width: 15px; height: 15px; border-radius: 50%; border: 3px solid #000; background: transparent; top: 23%; }
+.typing .yellow .mouth { width: 10px; height: 10px; border-radius: 50%; left: 80%; background-color: #000; }
+
+/* STATE: AVERTING (Password is visible) */
+.averting .character.orange { transform: translateX(-8px); }
+.averting .character.purple { transform: translateX(-12px); }
+.averting .character.black { transform: translateX(-8px); }
+.averting .character.yellow { transform: translateX(15px); }
+
+/* Orange: Eyes closed (horizontal lines) */
+.averting .orange .eye { 
+    height: 2px; 
+    width: 16px;
+    border-radius: 1px; 
+    transform: translateY(0px) !important; 
+}
+.averting .orange .mouth { 
+    transform: translateX(-50%); 
+    width: 28px; 
+    height: 14px; 
+    border: 3px solid #000;
+    border-color: #000 transparent transparent transparent; 
+    border-radius: 14px 14px 0 0; 
+    background: transparent;
+    bottom: 20px;
+}
+
+/* Purple: Eyes look left, sad mouth */
+.averting .purple .pupil { 
+    transform: translate(-50%, -50%) translateX(-10px) !important; 
+}
+.averting .purple .mouth { 
+    top: 25%; 
+    width: 26px; 
+    height: 13px; 
+    border: 3px solid #000; 
+    border-color: #000 transparent transparent transparent; 
+    border-radius: 13px 13px 0 0; 
+    background: transparent;
+}
+
+/* Black: Eyes looking left */
+.averting .black .pupil { 
+    transform: translate(-50%, -50%) translateX(-9px) !important; 
+}
+
+/* Yellow: Turn around - eye moves to RIGHT side, mouth to LEFT side */
+.averting .yellow .eyes { 
+    left: auto !important;
+    right: -28px !important;
+}
+.averting .yellow .mouth { 
+    left: -20% !important;
+    right: auto !important;
+    width: 55px; 
+    height: 5px; 
+    border-radius: 3px; 
+    background-color: #000;
+}
+
+/* --- FORM STYLES --- */
+.form-panel { 
+    flex-basis: 50%; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    padding: 48px 24px; 
+}
+
+.form-content { 
+    width: 100%; 
+    max-width: 350px; 
+}
+
+h1 { 
+    font-size: 28px; 
+    margin: 24px 0 8px; 
+    font-weight: 700; 
+}
+
+p { 
+    color: var(--text-secondary); 
+    margin-bottom: 32px; 
+    font-size: 14px; 
+}
+
+.form-group { 
+    margin-bottom: 20px; 
+    position: relative;
+}
+
+.form-group label { 
+    display: block; 
+    font-size: 14px; 
+    font-weight: 500; 
+    margin-bottom: 8px; 
+}
+
+.password-wrapper { 
+    position: relative; 
+}
+
+input { 
+    width: 100%; 
+    padding: 12px; 
+    border: 1px solid var(--border-color); 
+    border-radius: 8px; 
+    font-size: 16px; 
+    transition: all 0.3s ease; 
+    font-family: 'Inter', sans-serif; 
+}
+
+input:focus { 
+    outline: none; 
+    border-color: var(--btn-primary); 
+    box-shadow: 0 0 0 3px rgba(31, 41, 55, 0.1); 
+}
+
+input.error { 
+    border-color: var(--error-color); 
+    box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.1); 
+}
+
+.error-message {
+    color: var(--error-color);
+    font-size: 12px;
+    margin-top: 5px;
+    display: none;
+}
+
+.toggle-password { 
+    position: absolute; 
+    right: 12px; 
+    top: 50%; 
+    transform: translateY(-50%); 
+    background: none; 
+    border: none; 
+    cursor: pointer; 
+    color: var(--text-secondary); 
+    transition: color 0.3s ease; 
+}
+
+.toggle-password:hover { 
+    color: var(--btn-primary); 
+}
+
+.form-options { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    font-size: 14px; 
+    margin-bottom: 24px; 
+}
+
+.remember-me { 
+    display: flex; 
+    align-items: center; 
+}
+
+.remember-me input { 
+    margin-right: 8px; 
+    width: auto; 
+}
+
+a { 
+    color: var(--btn-primary); 
+    text-decoration: none; 
+    font-weight: 500; 
+    transition: color 0.3s ease; 
+}
+
+a:hover { 
+    text-decoration: underline; 
+}
+
+.btn { 
+    width: 100%; 
+    padding: 14px; 
+    border-radius: 8px; 
+    border: none; 
+    font-size: 16px; 
+    font-weight: 500; 
+    cursor: pointer; 
+    transition: all 0.3s ease; 
+    font-family: 'Inter', sans-serif; 
+}
+
+.btn-login { 
+    background-color: var(--btn-primary); 
+    color: white; 
+    margin-bottom: 16px; 
+}
+
+.btn-login:hover { 
+    background-color: #374151; 
+    transform: translateY(-2px); 
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1); 
+}
+
+.btn-google { 
+    background-color: white; 
+    color: var(--text-primary); 
+    border: 1px solid var(--border-color); 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    gap: 12px; 
+}
+
+.btn-google:hover { 
+    background-color: #f9fafb; 
+    transform: translateY(-2px); 
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05); 
+}
+
+.btn-google img { 
+    width: 20px; 
+    height: 20px; 
+}
+
+.signup-link { 
+    text-align: center; 
+    margin-top: 32px; 
+    font-size: 14px; 
+    color: var(--text-secondary); 
+}
+
+/* Loading state */
+.btn.loading {
+    position: relative;
+    color: transparent;
+}
+
+.btn.loading::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    top: 50%;
+    left: 50%;
+    margin-left: -10px;
+    margin-top: -10px;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Success message */
+.success-message {
+    background-color: var(--success-color);
+    color: white;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    text-align: center;
+    display: none;
+}
